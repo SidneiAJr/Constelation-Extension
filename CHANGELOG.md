@@ -1,5 +1,14 @@
 # Change Log
 
+## [0.0.5]
+
+### Adicionado
+- 📚 **Documentação de deploy**: guias completos para Railway, Render, Fly.io, Heroku e Docker
+- 🚢 **Arquivos universais de deploy**: `railway.toml`, `render.yaml`, `fly.toml`, `Procfile`, `docker-compose.yml` gerados automaticamente para todos os frameworks
+- 📄 **Guia de variáveis de ambiente**: documentação de todas as variáveis do `.env` e como configurá-las em cada plataforma
+
+---
+
 ## [0.0.4]
 
 ### Adicionado
