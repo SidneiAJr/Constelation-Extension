@@ -6,6 +6,7 @@ import { generateCSharpProject, generatePhpProject, generateTypeScriptProject, g
 import { generateStructure } from '../templates/TemplateStrure';
 import { generateBaseFiles } from '../templates/TemplateFiles';
 import { generateUniversalMVC } from '../templates/TemplateUniversal';
+import { generateDeployFiles } from '../templates/TemplateDeploy';
 
 export async function createProject() {
     // 1. Nome do projeto
@@ -92,6 +93,7 @@ export async function createProject() {
         progress.report({ increment: 60, message: 'Gerando arquivos do framework...' });
         const fw = framework.value;
 
+
         if (fw === 'javascript') {
             await generateNodeProject(projectPath, projectName);
         } else if (fw === 'typescript') {
@@ -105,6 +107,9 @@ export async function createProject() {
         } else if (fw === 'javaspring') {
             await generateSpringProject(projectPath, projectName);
         }
+
+        progress.report({ increment: 80, message: 'Gerando arquivos de deploy...' });
+        generateDeployFiles(projectPath, framework.value);
 
         progress.report({ increment: 100, message: 'Concluído!' });
     });
