@@ -1,15 +1,13 @@
+> Aviso | Cria estrutura de pastas e arquivos
+
+> Adicione sua Logica
+
 # 🚀 Constellation Project Creator | Backend Only
 
 **Cria estruturas de projeto backend completas e prontas para uso direto do VS Code — sem precisar criar pastas manualmente.**
 
 ---
 
-> Aviso | Cria estrutura de pastas e arquivos
-
-> Adicione sua Logica
-
-
----
 
 ## ✨ Funcionalidades
 
@@ -17,7 +15,7 @@
 - 🏗️ **4 arquiteturas**: MVC, DDD, Clean Architecture, Hexagonal
 - 📁 **Estrutura completa**: Controllers, Services, Repositories, Models, Middlewares, Routes, Config, Utils, Schemas, Types, Exceptions
 - 🧩 **MVC Universal**: Repository → Service → Controller gerados automaticamente para todos os frameworks com métodos padrão (create, findById, findByEmail, findByUsername, findAll, update, delete)
-- 🔐 **Auth pronto**: JWT utils, middleware de autenticação e validação com Zod (TS/JS)
+- 🔐 **Auth Esqueleto**: JWT utils, middleware de autenticação e validação com Zod (TS/JS)
 - 📄 **Arquivos base**: README.md, .gitignore, .env, .env.example, Dockerfile
 - ⚡ **Um comando**: Escolha o nome, framework, arquitetura e pronto — código na hora
 
