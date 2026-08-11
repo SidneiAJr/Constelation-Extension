@@ -17,7 +17,7 @@
 - 🧩 **MVC Universal**: Repository → Service → Controller gerados automaticamente para todos os frameworks com métodos padrão (create, findById, findByEmail, findByUsername, findAll, update, delete)
 - 🔐 **Auth Esqueleto**: JWT utils, middleware de autenticação e validação com Zod (TS/JS)
 - 📄 **Arquivos base**: README.md, .gitignore, .env, .env.example, Dockerfile
-- ⚡ **Um comando**: Escolha o nome, framework, arquitetura e pronto — código na hora
+- ⚡ **Um comando**: Escolha o nome, framework, arquitetura e pronto | Esqueleto feito
 
 ---
 
