@@ -7,6 +7,7 @@ import { generateStructure } from '../templates/TemplateStrure';
 import { generateBaseFiles } from '../templates/TemplateFiles';
 import { generateUniversalMVC } from '../templates/TemplateUniversal';
 import { generateDeployFiles } from '../templates/TemplateDeploy';
+import { generateDocs } from '../templates';
 
 export async function createProject() {
     // 1. Nome do projeto
@@ -110,6 +111,9 @@ export async function createProject() {
 
         progress.report({ increment: 80, message: 'Gerando arquivos de deploy...' });
         generateDeployFiles(projectPath, framework.value);
+
+        progress.report({ increment: 90, message: 'Gerando documentação...' });
+        generateDocs(projectPath, framework.value);
 
         progress.report({ increment: 100, message: 'Concluído!' });
     });

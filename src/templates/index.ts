@@ -4,3 +4,4 @@ export { generateSpringProject } from './TemplateJava';
 export { generatePhpProject } from './TemplatePHP';
 export { generateCSharpProject } from './Templatecs';
 export {generateSparkProject} from './TemplateJavaSpark'
+export { generateDocs } from './TemplateDocs';

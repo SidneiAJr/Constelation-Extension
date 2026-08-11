@@ -10,9 +10,9 @@ export function generateDocs(projectPath: string, framework: string) {
     generateRenderDoc(docsPath, framework);
     generateFlyioDoc(docsPath, framework);
     generateHerokuDoc(docsPath, framework);
-    generateDockerDoc(docsPath, framework);
-    generateContainerDoc(docsPath, framework);
+    generateDockerDoc(docsPath, framework);  // melhorado
     generateEnvDoc(docsPath, framework);
+    // generateContainerDoc removido
 }
 
 // ==============================
@@ -422,14 +422,14 @@ O plano gratuito do Heroku foi descontinuado. O plano mais barato é o **Eco** (
 }
 
 // ==============================
-// DOCKER LOCAL
+// DOCKER LOCAL (reescrito)
 // ==============================
 
 function generateDockerDoc(docsPath: string, framework: string) {
     const port = getPort(framework);
     const runtime = getRuntime(framework);
 
-    const content = `# Rodando com Docker Compose
+    const content = `# Docker — Guia completo
 
 > Runtime: ${runtime} | Porta: ${port}
 
@@ -444,7 +444,7 @@ O projeto já vem com \`Dockerfile\` e \`docker-compose.yml\` prontos na raiz.
 
 ---
 
-## Subir tudo com um comando
+## Subir o ambiente
 
 \`\`\`bash
 docker compose up --build
@@ -454,49 +454,39 @@ Isso vai:
 1. Buildar a imagem da aplicação
 2. Subir o container MySQL
 3. Subir o container da API
-4. Conectar os dois automaticamente
+4. Conectar os dois via rede interna
 
-A API estará disponível em: \`http://localhost:${port}\`
+A API estará em: \`http://localhost:${port}\`
 
 ---
 
-## Rodar em background
+## Comandos do dia a dia
 
 \`\`\`bash
-docker compose up --build -d
+docker compose up --build -d       # subir em background
+docker compose down                # parar e remover containers
+docker compose down -v             # parar e remover containers + volumes (apaga dados do banco)
+docker compose restart             # reiniciar todos os serviços
+docker compose restart app         # reiniciar só a aplicação
+docker compose ps                  # ver status dos containers
 \`\`\`
 
 ---
 
-## Parar os containers
+## Logs
 
 \`\`\`bash
-docker compose down
-\`\`\`
-
----
-
-## Ver logs
-
-\`\`\`bash
-docker compose logs -f         # todos os serviços
-docker compose logs -f app     # só a aplicação
-docker compose logs -f db      # só o banco
-\`\`\`
-
----
-
-## Rebuild após mudanças
-
-\`\`\`bash
-docker compose up --build
+docker compose logs -f             # todos os serviços
+docker compose logs -f app         # só a aplicação
+docker compose logs -f db          # só o banco
+docker compose logs --tail=100 app # últimas 100 linhas
 \`\`\`
 
 ---
 
 ## Variáveis de ambiente
 
-As variáveis estão definidas no \`docker-compose.yml\`. Para produção, substitua os valores ou use um arquivo \`.env\`:
+As variáveis estão no \`docker-compose.yml\`. Para usar um \`.env\` externo:
 
 \`\`\`bash
 docker compose --env-file .env up --build
@@ -509,153 +499,268 @@ docker compose --env-file .env up --build
 \`\`\`bash
 docker compose exec db mysql -u root -p
 \`\`\`
+
+---
+
+## Rebuild após mudanças no código
+
+\`\`\`bash
+docker compose up --build
+\`\`\`
+
+Para forçar rebuild do zero (sem cache):
+
+\`\`\`bash
+docker compose build --no-cache
+docker compose up
+\`\`\`
+
+---
+
+## Troubleshooting
+
+### Container congela / não responde
+
+\`\`\`bash
+# Forçar parada e reiniciar
+docker compose kill app
+docker compose up app -d
+
+# Se continuar travado, remover e recriar
+docker compose rm -f app
+docker compose up app --build -d
+\`\`\`
+
+### Container fica reiniciando sozinho (restart loop)
+
+\`\`\`bash
+# Ver o motivo do crash
+docker compose logs --tail=50 app
+
+# Ver saída de erro detalhada
+docker inspect $(docker compose ps -q app) | grep -A 10 "State"
+\`\`\`
+
+Causas comuns:
+- Variável de ambiente faltando (ex: \`DB_HOST\` vazio)
+- Banco ainda não subiu quando a app tentou conectar — adicione \`depends_on\` com \`condition: service_healthy\` no \`docker-compose.yml\`
+- Porta já ocupada na máquina — troque a porta no compose
+
+### Porta já em uso
+
+\`\`\`bash
+# Ver qual processo está usando a porta
+lsof -i :${port}
+
+# Matar o processo
+kill -9 <PID>
+\`\`\`
+
+### Banco não conecta
+
+\`\`\`bash
+# Verificar se o container do banco está rodando
+docker compose ps db
+
+# Testar conexão de dentro do container da app
+docker compose exec app ping db
+
+# Acessar o banco manualmente pra verificar
+docker compose exec db mysql -u root -p -e "SHOW DATABASES;"
+\`\`\`
+
+### Sem espaço em disco
+
+\`\`\`bash
+# Ver quanto Docker está ocupando
+docker system df
+
+# Limpar imagens, containers e volumes não usados
+docker system prune -a
+
+# Limpar só volumes órfãos
+docker volume prune
+\`\`\`
+
+---
+
+## Backup do banco de dados
+
+### Exportar (dump)
+
+\`\`\`bash
+# Dump completo do banco
+docker compose exec db mysqldump -u root -proot meu_banco > backup.sql
+
+# Dump com data no nome do arquivo
+docker compose exec db mysqldump -u root -proot meu_banco > backup_$(date +%Y%m%d_%H%M%S).sql
+\`\`\`
+
+### Importar (restore)
+
+\`\`\`bash
+# Restaurar a partir de um backup
+docker compose exec -T db mysql -u root -proot meu_banco < backup.sql
+\`\`\`
+
+### Automatizar backup diário (cron)
+
+\`\`\`bash
+# Editar o crontab
+crontab -e
+
+# Adicionar linha para backup todo dia às 3h da manhã
+0 3 * * * cd /caminho/do/projeto && docker compose exec -T db mysqldump -u root -proot meu_banco > backups/backup_$(date +\\%Y\\%m\\%d).sql
+\`\`\`
+
+---
+
+## Imagens úteis para adicionar ao stack
+
+### Grafana + Prometheus — monitoramento e métricas
+
+\`\`\`yaml
+# Adicionar no docker-compose.yml
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+\`\`\`
+
+Acesse o Grafana em: \`http://localhost:3001\` (usuário: \`admin\` / senha: \`admin\`)
+
+---
+
+### k6 — testes de carga e performance
+
+\`\`\`yaml
+  k6:
+    image: grafana/k6:latest
+    volumes:
+      - ./tests/load:/scripts
+    command: run /scripts/load-test.js
+    depends_on:
+      - app
+\`\`\`
+
+Exemplo de script \`tests/load/load-test.js\`:
+
+\`\`\`javascript
+import http from 'k6/http';
+import { check, sleep } from 'k6';
+
+export const options = {
+  vus: 10,        // 10 usuários simultâneos
+  duration: '30s' // por 30 segundos
+};
+
+export default function () {
+  const res = http.get('http://app:${port}/');
+  check(res, { 'status 200': (r) => r.status === 200 });
+  sleep(1);
+}
+\`\`\`
+
+Rodar:
+\`\`\`bash
+docker compose run k6
+\`\`\`
+
+---
+
+### Mailpit — servidor de e-mail local para testes
+
+\`\`\`yaml
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Interface web
+    restart: unless-stopped
+\`\`\`
+
+Acesse em: \`http://localhost:8025\` — todos os e-mails enviados pela app aparecem aqui sem sair da máquina.
+
+---
+
+### Redis — cache e filas
+
+\`\`\`yaml
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+\`\`\`
+
+---
+
+### pgAdmin — interface visual para PostgreSQL
+
+\`\`\`yaml
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    restart: unless-stopped
+\`\`\`
+
+Acesse em: \`http://localhost:5050\`
+
+---
+
+### Portainer — gerenciar containers via interface web
+
+\`\`\`yaml
+  portainer:
+    image: portainer/portainer-ce:latest
+    ports:
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    restart: unless-stopped
+\`\`\`
+
+Acesse em: \`http://localhost:9000\` — visualize, inicie, pare e inspecione containers sem usar o terminal.
+
+---
+
+## Lembrete de volumes
+
+Se adicionar novos volumes no compose, declare-os no final do arquivo:
+
+\`\`\`yaml
+volumes:
+  db_data:
+  grafana_data:
+  redis_data:
+  portainer_data:
+\`\`\`
 `;
 
-    writeFile(docsPath, 'deploy-docker.md', content);
-}
-
-// ==============================
-// CONTAINER EM VPS
-// ==============================
-
-function generateContainerDoc(docsPath: string, framework: string) {
-    const port = getPort(framework);
-    const runtime = getRuntime(framework);
-
-    const content = `# Subindo o container em uma VPS
-
-> Runtime: ${runtime} | Porta: ${port}
-
-Este guia cobre como publicar sua imagem Docker e rodar em qualquer VPS (DigitalOcean, EC2, Linode, etc).
-
----
-
-## 1. Build da imagem local
-
-\`\`\`bash
-docker build -t seu-usuario/seu-app:latest .
-\`\`\`
-
----
-
-## 2. Publicar no Docker Hub
-
-\`\`\`bash
-# Login
-docker login
-
-# Push
-docker push seu-usuario/seu-app:latest
-\`\`\`
-
-Ou usar o **GitHub Container Registry**:
-
-\`\`\`bash
-# Login
-echo $GITHUB_TOKEN | docker login ghcr.io -u seu-usuario --password-stdin
-
-# Tag
-docker tag seu-app ghcr.io/seu-usuario/seu-app:latest
-
-# Push
-docker push ghcr.io/seu-usuario/seu-app:latest
-\`\`\`
-
----
-
-## 3. Configurar a VPS
-
-### Instalar Docker na VPS (Ubuntu)
-
-\`\`\`bash
-sudo apt update
-sudo apt install -y docker.io docker-compose
-sudo systemctl enable docker
-sudo systemctl start docker
-\`\`\`
-
-### Clonar o projeto ou copiar o docker-compose.yml
-
-\`\`\`bash
-scp docker-compose.yml usuario@ip-da-vps:/home/usuario/app/
-\`\`\`
-
----
-
-## 4. Rodar na VPS
-
-\`\`\`bash
-ssh usuario@ip-da-vps
-cd /home/usuario/app
-
-docker compose up -d
-\`\`\`
-
----
-
-## 5. Nginx como proxy reverso
-
-Instale o Nginx na VPS:
-
-\`\`\`bash
-sudo apt install -y nginx
-\`\`\`
-
-Crie o arquivo de configuração:
-
-\`\`\`bash
-sudo nano /etc/nginx/sites-available/meu-app
-\`\`\`
-
-Conteúdo:
-
-\`\`\`nginx
-server {
-    listen 80;
-    server_name seu-dominio.com;
-
-    location / {
-        proxy_pass http://localhost:${port};
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_cache_bypass $http_upgrade;
-    }
-}
-\`\`\`
-
-Ative:
-
-\`\`\`bash
-sudo ln -s /etc/nginx/sites-available/meu-app /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl reload nginx
-\`\`\`
-
----
-
-## 6. SSL com Certbot (HTTPS gratuito)
-
-\`\`\`bash
-sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d seu-dominio.com
-\`\`\`
-
-O Certbot configura o HTTPS automaticamente e renova o certificado a cada 90 dias.
-
----
-
-## 7. Atualizar o app
-
-\`\`\`bash
-docker pull seu-usuario/seu-app:latest
-docker compose down
-docker compose up -d
-\`\`\`
-`;
-
-    writeFile(docsPath, 'deploy-container.md', content);
+    writeFile(docsPath, 'docker.md', content);
 }
 
 // ==============================
@@ -683,6 +788,29 @@ Guia de todas as variáveis do \`.env\` e onde configurá-las em cada plataforma
 | \`DB_PASSWORD\` | Senha do banco | \`minhasenha\` |
 | \`DB_NAME\` | Nome do banco de dados | \`meu_banco\` |
 | \`JWT_SECRET\` | Chave secreta para assinar tokens JWT | string longa e aleatória |
+
+---
+
+## Como configurar por plataforma
+
+### Railway
+
+O Railway **não lê o \`.env\` do repositório**. As variáveis são configuradas direto no painel:
+
+1. Crie o projeto e adicione um novo serviço
+2. No serviço, vá em **Variables**
+3. Clique em **Raw Editor**
+4. Cole todas as variáveis de uma vez no formato \`CHAVE=VALOR\`:
+
+\`\`\`
+PORT=
+DB_HOST=
+DB_USER=
+DB_PASSWORD=
+DB_NAME=
+JWT_SECRET=
+\`\`\`
+
 
 ---
 
@@ -723,16 +851,6 @@ Edite diretamente o \`docker-compose.yml\` na seção \`environment\`, ou use:
 
 \`\`\`bash
 docker compose --env-file .env up
-\`\`\`
-
-### VPS (manual)
-Crie um arquivo \`.env\` na VPS e passe pro compose:
-
-\`\`\`bash
-nano .env
-# adicione as variáveis no formato CHAVE=VALOR
-
-docker compose --env-file .env up -d
 \`\`\`
 
 ---
