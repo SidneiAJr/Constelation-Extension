@@ -3,7 +3,44 @@
 > **⚠️ AVISO IMPORTANTE: Esta extensão gera apenas o ESQUELETO do projeto.**
 > Toda a lógica de negócio, implementação dos métodos, conexão com banco de dados e regras da aplicação precisam ser escritas por você. Os arquivos gerados contêm comentários `// TODO: adicione sua lógica aqui` indicando onde implementar.
 
-**Crie estruturas de projeto backend completas e prontas para desenvolvimento diretamente do VS Code — sem criar pastas na mão.**
+## ⚠️ Sobre as dependências geradas
+
+> **Leia antes de rodar `npm install`**
+
+O `package.json` gerado inclui dependências comuns para o stack escolhido.
+**Revise e remova o que não precisar antes de usar em produção.**
+
+---
+
+### 📦 Versões geradas pela extensão (referência — setembro 2026)
+
+| Pacote | Versão gerada | Versão atual |
+|---|---|---|
+| `express` | `^4.18.2` | `^4.x` ✅ |
+| `mysql2` | `^3.6.0` | `^3.24.3` ✅ |
+| `typeorm` | `^0.3.17` | `^1.1.1` ⚠️ |
+| `jsonwebtoken` | `^9.0.0` | `^9.0.3` ✅ |
+| `bcrypt` | `^5.1.0` | `^5.x` ✅ |
+| `zod` | `^3.22.0` | `^3.x` ✅ |
+| `dotenv` | `^16.3.0` | `^16.x` ✅ |
+
+> ⚠️ **TypeORM**: A versão gerada (`0.3.x`) é compatível e estável.
+> A versão `1.x` tem breaking changes e **exige Node.js 20+**.
+> Se for usar TypeORM `1.x`, verifique o changelog antes de atualizar.
+
+---
+
+### 🔐 O que você ainda precisa fazer
+
+- Preencher o `.env` com suas credenciais reais
+- Implementar a lógica de negócio nos `// TODO`
+- Adicionar autenticação antes de expor rotas
+- Escrever os testes da sua aplicação
+- Revisar dependências que não vai usar e removê-las
+
+---
+
+> Este projeto **não está pronto para produção** — é um esqueleto de ponto de partida.
 
 ---
 
