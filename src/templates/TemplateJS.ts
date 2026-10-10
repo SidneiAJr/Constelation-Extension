@@ -1,8 +1,26 @@
 // templates/TemplateJS.ts
 import * as fs from 'fs';
 import * as path from 'path';
+import { execSync } from 'child_process';
+
+function getLatestVersion(pkg: string): string {
+    try {
+        const version = execSync(`npm view ${pkg} version`, { encoding: 'utf-8' }).trim();
+        return `^${version}`;
+    } catch {
+        return 'latest';
+    }
+}
 
 export async function generateNodeProject(projectPath: string, projectName: string) {
+
+    const dependencies = [
+        'express', 'mysql2', 'bcrypt', 'jsonwebtoken',
+        'cors', 'dotenv', 'axios', 'zod'
+    ];
+
+    const resolveDeps = (pkgs: string[]) =>
+        Object.fromEntries(pkgs.map(pkg => [pkg, getLatestVersion(pkg)]));
 
     // package.json
     const packageJson = {
@@ -14,19 +32,7 @@ export async function generateNodeProject(projectPath: string, projectName: stri
             "start": "node server.js",
             "dev": "node --watch server.js"
         },
-        dependencies: {
-            "express": "^4.18.2",
-            "mysql2": "^3.6.0",
-            "bcrypt": "^5.1.0",
-            "jsonwebtoken": "^9.0.0",
-            "cors": "^2.8.5",
-            "dotenv": "^16.3.0",
-            "axios": "^1.6.0",
-            "zod": "^3.22.0"
-        },
-        devDependencies: {
-            "@types/node": "^20.0.0"
-        }
+        dependencies: resolveDeps(dependencies)
     };
     fs.writeFileSync(path.join(projectPath, 'package.json'), JSON.stringify(packageJson, null, 2));
 

@@ -1,9 +1,32 @@
 // templates/TemplateTS.ts
 import * as fs from 'fs';
 import * as path from 'path';
+import { execSync } from 'child_process';
+
+function getLatestVersion(pkg: string): string {
+    try {
+        const version = execSync(`npm view ${pkg} version`, { encoding: 'utf-8' }).trim();
+        return `^${version}`;
+    } catch {
+        return 'latest';
+    }
+}
 
 export async function generateTypeScriptProject(projectPath: string, projectName: string) {
-    
+
+    const dependencies = [
+        'express', 'mysql2', 'typeorm', 'winston', 'axios',
+        'bcrypt', 'jsonwebtoken', 'cors', 'dotenv', 'reflect-metadata', 'zod'
+    ];
+
+    const devDependencies = [
+        '@types/express', '@types/bcrypt', '@types/jsonwebtoken',
+        '@types/cors', '@types/node', 'ts-node-dev', 'typescript'
+    ];
+
+    const resolveDeps = (pkgs: string[]) =>
+        Object.fromEntries(pkgs.map(pkg => [pkg, getLatestVersion(pkg)]));
+
     // package.json
     const packageJson = {
         name: projectName,
@@ -15,32 +38,12 @@ export async function generateTypeScriptProject(projectPath: string, projectName
             "start": "node dist/server.js",
             "dev": "ts-node-dev src/server.ts"
         },
-        dependencies: {
-            "express": "^4.18.2",
-            "mysql2": "^3.6.0",
-            "typeorm": "^0.3.17",
-            "winston": "^3.11.0",
-            "axios": "^1.6.0",
-            "bcrypt": "^5.1.0",
-            "jsonwebtoken": "^9.0.0",
-            "cors": "^2.8.5",
-            "dotenv": "^16.3.0",
-            "reflect-metadata": "^0.1.13",
-             "zod": "^3.22.0" 
-        },
-        devDependencies: {
-            "@types/express": "^4.17.21",
-            "@types/bcrypt": "^5.0.2",
-            "@types/jsonwebtoken": "^9.0.5",
-            "@types/cors": "^2.8.17",
-            "@types/node": "^20.0.0",
-            "ts-node-dev": "^2.0.0",
-            "typescript": "^5.0.0"
-        }
+        dependencies: resolveDeps(dependencies),
+        devDependencies: resolveDeps(devDependencies)
     };
     fs.writeFileSync(path.join(projectPath, 'package.json'), JSON.stringify(packageJson, null, 2));
 
-    // tsconfig.json — reflect-metadata exige esses dois flags
+    // tsconfig.json
     const tsconfig = {
         compilerOptions: {
             target: "ES2020",
@@ -59,7 +62,7 @@ export async function generateTypeScriptProject(projectPath: string, projectName
     // src/server.ts
     const srcPath = path.join(projectPath, 'src');
     fs.mkdirSync(srcPath, { recursive: true });
-    
+
     const serverTs = `import 'reflect-metadata';
 import express from 'express';
 import cors from 'cors';
@@ -155,6 +158,7 @@ docker run -p 3000:3000 ${projectName}
 Gerado com Constellation CLI
 `;
     fs.writeFileSync(path.join(projectPath, 'README.md'), readme);
+
     // src/utils/jwt.ts
     const jwtUtil = `import jwt from 'jsonwebtoken';
 
