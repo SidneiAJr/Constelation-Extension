@@ -7,26 +7,9 @@
 
 > **Leia antes de rodar `npm install`**
 
-O `package.json` gerado inclui dependências comuns para o stack escolhido.
+O `package.json` gerado inclui dependências comuns para o stack escolhido, sempre nas **versões mais recentes disponíveis no momento da criação do projeto**.
+
 **Revise e remova o que não precisar antes de usar em produção.**
-
----
-
-### 📦 Versões geradas pela extensão (referência — setembro 2026)
-
-| Pacote | Versão gerada | Versão atual |
-|---|---|---|
-| `express` | `^4.18.2` | `^4.x` ✅ |
-| `mysql2` | `^3.6.0` | `^3.24.3` ✅ |
-| `typeorm` | `^0.3.17` | `^1.1.1` ⚠️ |
-| `jsonwebtoken` | `^9.0.0` | `^9.0.3` ✅ |
-| `bcrypt` | `^5.1.0` | `^5.x` ✅ |
-| `zod` | `^3.22.0` | `^3.x` ✅ |
-| `dotenv` | `^16.3.0` | `^16.x` ✅ |
-
-> ⚠️ **TypeORM**: A versão gerada (`0.3.x`) é compatível e estável.
-> A versão `1.x` tem breaking changes e **exige Node.js 20+**.
-> Se for usar TypeORM `1.x`, verifique o changelog antes de atualizar.
 
 ---
 
