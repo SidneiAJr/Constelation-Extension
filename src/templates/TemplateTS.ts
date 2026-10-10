@@ -1,31 +1,8 @@
 // templates/TemplateTS.ts
 import * as fs from 'fs';
 import * as path from 'path';
-import { execSync } from 'child_process';
-
-function getLatestVersion(pkg: string): string {
-    try {
-        const version = execSync(`npm view ${pkg} version`, { encoding: 'utf-8' }).trim();
-        return `^${version}`;
-    } catch {
-        return 'latest';
-    }
-}
 
 export async function generateTypeScriptProject(projectPath: string, projectName: string) {
-
-    const dependencies = [
-        'express', 'mysql2', 'typeorm', 'winston', 'axios',
-        'bcrypt', 'jsonwebtoken', 'cors', 'dotenv', 'reflect-metadata', 'zod'
-    ];
-
-    const devDependencies = [
-        '@types/express', '@types/bcrypt', '@types/jsonwebtoken',
-        '@types/cors', '@types/node', 'ts-node-dev', 'typescript'
-    ];
-
-    const resolveDeps = (pkgs: string[]) =>
-        Object.fromEntries(pkgs.map(pkg => [pkg, getLatestVersion(pkg)]));
 
     // package.json
     const packageJson = {
@@ -38,8 +15,28 @@ export async function generateTypeScriptProject(projectPath: string, projectName
             "start": "node dist/server.js",
             "dev": "ts-node-dev src/server.ts"
         },
-        dependencies: resolveDeps(dependencies),
-        devDependencies: resolveDeps(devDependencies)
+        dependencies: {
+            "express": "latest",
+            "mysql2": "latest",
+            "typeorm": "latest",
+            "winston": "latest",
+            "axios": "latest",
+            "bcrypt": "latest",
+            "jsonwebtoken": "latest",
+            "cors": "latest",
+            "dotenv": "latest",
+            "reflect-metadata": "latest",
+            "zod": "latest"
+        },
+        devDependencies: {
+            "@types/express": "latest",
+            "@types/bcrypt": "latest",
+            "@types/jsonwebtoken": "latest",
+            "@types/cors": "latest",
+            "@types/node": "latest",
+            "ts-node-dev": "latest",
+            "typescript": "latest"
+        }
     };
     fs.writeFileSync(path.join(projectPath, 'package.json'), JSON.stringify(packageJson, null, 2));
 
