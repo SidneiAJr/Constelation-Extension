@@ -2,7 +2,7 @@
    "name": "constellation-cli-backend",
   "displayName": "Albertool:Constellation Backend Generator",
   "description": "Creates complete projects with MVC, DDD, Clean Architecture, Hexagonal and more. Supports Node.js, TypeScript, Java, PHP and C#.",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "publisher": "SidAlbertaodasmassa",
   "icon": "icon.ico",
   "repository": {
