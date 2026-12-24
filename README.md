@@ -77,6 +77,144 @@ With Prisma, set `DATABASE_URL` and run `npx prisma generate`. PHP with database
 
 MikroORM 7 requires Node.js 22.17+.
 
+## Generated structure
+
+MVC layout. Config files are empty skeletons unless noted otherwise.
+
+### TypeScript
+
+```
+my-backend/
+├── src/server.ts
+├── src/
+│   ├── config/        env, database, cors, logger, rate-limit, security,
+│   │                  jwt, swagger, redis, mail, upload
+│   │                  + data-source (ORM), create-db (MySQL/MariaDB)
+│   ├── controllers/   Home, Usuario, Auth
+│   ├── services/      Usuario, Auth
+│   ├── repositories/  Usuario
+│   ├── models/        Usuario
+│   ├── middlewares/   auth, errorHandler, validateUser
+│   ├── routes/        index, userRoutes, authRoutes
+│   ├── utils/         response, crypto, jwt
+│   ├── schemas/  types/  exceptions/
+│   └── entities/      ORM
+├── package.json
+├── tsconfig.json
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+### JavaScript
+
+```
+my-backend/
+├── server.js
+├── src/
+│   ├── config/        env, database, cors, logger, rate-limit, security,
+│   │                  jwt, swagger, redis, mail, upload
+│   │                  + data-source (ORM), create-db (MySQL/MariaDB)
+│   ├── controllers/   Home, Usuario, Auth
+│   ├── services/      Usuario, Auth
+│   ├── repositories/  Usuario
+│   ├── models/        Usuario
+│   ├── middlewares/   auth, errorHandler
+│   ├── routes/        index, userRoutes, authRoutes
+│   ├── utils/         response, crypto
+│   ├── schemas/  types/  exceptions/
+│   └── entities/      ORM
+├── package.json
+├── Dockerfile
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+### Java Spring
+
+```
+my-backend/
+├── src/main/java/com/example/
+│   ├── Application.java
+│   ├── config/        Env, Database, Cors, Logger, RateLimit, Security, Jwt...
+│   ├── controllers/   Home, Usuario, Auth
+│   ├── services/      Usuario, Auth
+│   ├── repositories/  Usuario
+│   └── models/        Usuario
+├── pom.xml
+├── Dockerfile
+├── .env.example
+└── README.md
+```
+
+### Java Spark
+
+```
+my-backend/
+├── src/main/java/com/example/
+│   ├── Main.java
+│   ├── config/        Env, Database, Cors, Logger, RateLimit, Security, Jwt...
+│   ├── controllers/   Home, Usuario, Auth
+│   ├── services/      Usuario, Auth
+│   ├── repositories/  Usuario
+│   └── models/        Usuario
+├── pom.xml
+├── Dockerfile
+├── .env.example
+└── README.md
+```
+
+### PHP
+
+```
+my-backend/
+├── app/
+│   ├── Config/        Env, Database, Cors, Logger, RateLimit, Security, Jwt...
+│   ├── Controllers/   Home, Usuario, Auth
+│   ├── Services/      Usuario, Auth
+│   ├── Repositories/  Usuario
+│   ├── Models/        Usuario
+│   ├── Middleware/    AuthMiddleware
+│   └── Requests/  Exceptions/
+├── config/database.php   (ORM)
+├── public/index.php
+├── composer.json
+├── Dockerfile
+├── .env.example
+└── README.md
+```
+
+### C#
+
+```
+my-backend/
+├── Config/            Env, Database, Cors, Logger, RateLimit, Security, Jwt...
+├── Controllers/       Home, Usuario, Auth
+├── Services/          Usuario, Auth
+├── Repositories/      Usuario
+├── Models/            Usuario
+├── Data/AppDbContext.cs
+├── DTOs/  Exceptions/  Interfaces/
+├── Program.cs
+├── appsettings.json
+├── my-backend.csproj
+├── Dockerfile
+├── .env.example
+└── README.md
+```
+
+### Folders by architecture
+
+| Architecture | Folders |
+|---|---|
+| MVC | controllers, services, repositories, models, middlewares, routes, config, utils |
+| DDD | domain, application, infrastructure, interfaces |
+| Clean | entities, usecases, controllers, repositories, presenters |
+| Hexagonal | core, ports, adapters, config |
+
+The base files follow the MVC layout even when another architecture is selected. A system template adds one class per entity and layer.
+
 ## Extras
 
 - Deploy: Railway, Render, Fly.io, Heroku, Docker Compose, AWS Elastic Beanstalk.
