@@ -54,34 +54,39 @@ export async function createProject() {
         // 5. Template (optional)
     const template = await vscode.window.showQuickPick([
         { label: 'None', value: 'none' },
-        { label: '🏥 Hospital', value: 'hospital' },
-        { label: '🛒 Store', value: 'store' },
-        { label: '👥 HR', value: 'hr' },
-        { label: '🎓 School', value: 'school' },
-        { label: '📚 Library', value: 'library' },
-        { label: '🍽️ Restaurant', value: 'restaurant' },
-        { label: '🏨 Hotel', value: 'hotel' },
-        { label: '🏋️ Gym', value: 'gym' },
-        { label: '🔧 Repair Shop', value: 'repairShop' }
+        { label: 'Hospital', value: 'hospital' },
+        { label: 'Store', value: 'store' },
+        { label: 'HR', value: 'hr' },
+        { label: 'School', value: 'school' },
+        { label: 'Library', value: 'library' },
+        { label: 'Restaurant', value: 'restaurant' },
+        { label: 'Hotel', value: 'hotel' },
+        { label: 'Gym', value: 'gym' },
+        { label: 'Repair Shop', value: 'repairShop' }
     ], { placeHolder: 'System template' });
 
 
     // 6. Deploy (optional)
     const deploy = await vscode.window.showQuickPick([
         { label: 'None', value: 'none' },
-        { label: '🚂 Railway', value: 'railway' },
-        { label: '🎨 Render', value: 'render' },
-        { label: '🎈 Fly.io', value: 'flyio' },
-        { label: '🟪 Heroku', value: 'heroku' },
-        { label: '🐳 Docker Compose', value: 'compose' },
-        { label: '☁️ AWS (Elastic Beanstalk)', value: 'aws' },
-        { label: '📦 All', value: 'all' }
+        { label: 'Railway', value: 'railway' },
+        { label: 'Render', value: 'render' },
+        { label: 'Fly.io', value: 'flyio' },
+        { label: 'Heroku', value: 'heroku' },
+        { label: 'Docker Compose', value: 'compose' },
+        { label: 'AWS (Elastic Beanstalk)', value: 'aws' },
+        { label: 'All', value: 'all' }
     ], { placeHolder: 'Deploy platform' });
 
     // 7. Documentation (optional)
     const docs = await vscode.window.showQuickPick(
         ['No', 'Yes'],
         { placeHolder: 'Generate deploy documentation?' }
+    );
+
+    const env = await vscode.window.showQuickPick(
+        ['No', 'Yes'],
+        { placeHolder: 'Generate .env?' }
     );
 
     // 8. Project location
@@ -160,6 +165,14 @@ export async function createProject() {
         if (docs === 'Yes') {
             progress.report({ increment: 90, message: 'Generating documentation...' });
             generateDocs(projectPath, fw);
+        }
+
+        // .env vazio: o usuário preenche. Os templates já criam um, então aqui decide o final
+        const envPath = path.join(projectPath, '.env');
+        if (env === 'Yes') {
+            fs.writeFileSync(envPath, '');
+        } else {
+            fs.rmSync(envPath, { force: true });
         }
 
         progress.report({ increment: 100, message: 'Done!' });
