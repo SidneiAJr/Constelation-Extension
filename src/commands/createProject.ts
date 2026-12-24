@@ -7,7 +7,7 @@ import { generateStructure } from '../templates/core/TemplateStrure';
 import { generateBaseFiles } from '../templates/core/TemplateFiles';
 import { generateUniversalMVC } from '../templates/core/TemplateUniversal';
 import { generateDeployFiles } from '../templates/extras/TemplateDeploy';
-import { hospital, Loja, Rh, Escola, Biblioteca, Restaurante, Hotel, Academia, Oficina } from '../templates/domains/TemplatesSistema';
+import { hospital, Loja, Rh, Escola, Biblioteca, Restaurante, Hotel, Academia, Oficina, Clinica, PetShop, Ecommerce, Financeiro, Imobiliaria, Transporte, Eventos, HelpDesk, Crm, Condominio } from '../templates/domains/TemplatesSistema';
 import { generateORM, Driver, ORM } from '../templates/database/TemplateDriver';
 import { generateORMPHP, ORMPHP } from '../templates/database/orm/php';
 import { generateORMCSharp, ORMCSharp } from '../templates/database/orm/csharp';
@@ -77,7 +77,17 @@ export async function createProject() {
         { label: 'Restaurant', value: 'restaurant' },
         { label: 'Hotel', value: 'hotel' },
         { label: 'Gym', value: 'gym' },
-        { label: 'Repair Shop', value: 'repairShop' }
+        { label: 'Repair Shop', value: 'repairShop' },
+        { label: 'Clinic', value: 'clinica' },
+        { label: 'Pet Shop', value: 'petshop' },
+        { label: 'E-commerce', value: 'ecommerce' },
+        { label: 'Finance', value: 'financeiro' },
+        { label: 'Real Estate', value: 'imobiliaria' },
+        { label: 'Transport', value: 'transporte' },
+        { label: 'Events', value: 'eventos' },
+        { label: 'Help Desk', value: 'helpdesk' },
+        { label: 'CRM', value: 'crm' },
+        { label: 'Condominium', value: 'condominio' }
     ], { placeHolder: 'System template' });
 
 
@@ -166,7 +176,8 @@ export async function createProject() {
         const templates: Record<string, (tipo: string, projectPath: string) => void> = {
             hospital, store: Loja, hr: Rh, school: Escola,
             library: Biblioteca, restaurant: Restaurante, hotel: Hotel,
-            gym: Academia, repairShop: Oficina
+            gym: Academia, repairShop: Oficina,
+            clinica: Clinica, petshop: PetShop, ecommerce: Ecommerce, financeiro: Financeiro, imobiliaria: Imobiliaria, transporte: Transporte, eventos: Eventos, helpdesk: HelpDesk, crm: Crm, condominio: Condominio
         };
         if (template) {
             templates[template.value]?.(fw, projectPath);
