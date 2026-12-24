@@ -1,113 +1,93 @@
-# 🚀 Constellation Project Creator
+# 🚀 Constellation — Backend Project Generator
 
-> **⚠️ AVISO IMPORTANTE: Esta extensão gera apenas o ESQUELETO do projeto.**
-> Toda a lógica de negócio, implementação dos métodos, conexão com banco de dados e regras da aplicação precisam ser escritas por você. Os arquivos gerados contêm comentários `// TODO: adicione sua lógica aqui` indicando onde implementar.
+[Português](README.pt-BR.md)
 
-## ⚠️ Sobre as dependências geradas
+A VS Code extension that creates backend project **skeletons** in TypeScript, JavaScript, Java, PHP and C#.
 
-> **Leia antes de rodar `npm install`**
+> ⚠️ Backend only. Business logic, queries, authentication, validation and tests are yours to write (look for `// TODO`). The result is **not production ready**.
 
-O `package.json` gerado inclui dependências comuns para o stack escolhido, sempre nas **versões mais recentes disponíveis no momento da criação do projeto**.
+## How to use
 
-**Revise e remova o que não precisar antes de usar em produção.**
+**1.** Open the Command Palette (`Ctrl+Shift+P`, `Cmd+Shift+P` on Mac)
 
----
+![Step 1](image.png)
 
-### 🔐 O que você ainda precisa fazer
+**2.** Run **Constellation: Create New Project**
 
-- Preencher o `.env` com suas credenciais reais
-- Implementar a lógica de negócio nos `// TODO`
-- Adicionar autenticação antes de expor rotas
-- Escrever os testes da sua aplicação
-- Revisar dependências que não vai usar e removê-las
+![Step 2](image-1.png)
 
----
+**3.** Type the project name
 
-> Este projeto **não está pronto para produção** — é um esqueleto de ponto de partida.
+![Step 3](image-2.png)
 
----
+**4.** Choose the options
 
-## ✨ O que é gerado
+![Step 4](image-3.png)
 
-- 📁 **Estrutura de pastas** — Controllers, Services, Repositories, Models, Middlewares, Routes, Config, Utils, Schemas, Types, Exceptions
-- 🧩 **MVC Universal** — Repository → Service → Controller com métodos padrão (`create`, `findById`, `findByEmail`, `findAll`, `update`, `delete`) prontos para implementar
-- 🔐 **Auth Esqueleto** — JWT utils, middleware de autenticação e validação com Zod (TS/JS) — **sem lógica, apenas a estrutura**
-- 📄 **Arquivos base** — `README.md`, `.gitignore`, `.env`, `.env.example`, `Dockerfile`
-- 🚢 **Deploy** — `railway.toml`, `render.yaml`, `fly.toml`, `Procfile`, `docker-compose.yml`
-- 📚 **Docs de deploy** — Guias passo a passo para Railway, Render, Fly.io, Heroku e Docker
+> If the folder already exists and you confirm the overwrite, **its contents are deleted**.
 
-## ❌ O que NÃO é gerado
+## Supported frameworks
 
-- Lógica de negócio
-- Queries SQL ou operações no banco de dados
-- Implementação de autenticação JWT
-- Validações reais
-- Testes
+| Framework | Base | Requirement |
+|---|---|---|
+| TypeScript | Node.js + Express | Node.js 20+ |
+| JavaScript | Node.js + Express | Node.js 20+ |
+| Java Spring | Spring Boot | Java 17+ |
+| Java Spark | Spark Framework | Java 17+ |
+| PHP | Slim 4 | PHP 8.2+ |
+| C# | ASP.NET Core 8 | .NET 8+ |
 
----
+Laravel is not supported. VS Code 1.85.0+ is required.
 
-## 🎯 Frameworks suportados
+## Architectures
 
-| Framework | Runtime |
-|-----------|---------|
-| TypeScript | Node.js + Express |
-| JavaScript | Node.js + Express |
-| Java Spark | Spark Framework |
-| Java Spring | Spring Boot |
-| PHP Slim | Slim Framework 4 |
-| C# ASP.NET | ASP.NET Core 8 |
+MVC (default), DDD, Clean Architecture, Hexagonal.
 
-## 🏗️ Arquiteturas disponíveis
+## System templates
 
-| Arquitetura | Descrição |
-|-------------|-----------|
-| MVC | Model-View-Controller (padrão) |
-| DDD | Domain-Driven Design |
-| Clean Architecture | Arquitetura limpa |
-| Hexagonal | Ports & Adapters |
+Each one creates empty classes (model, repository, service, controller, schema) for its entities.
 
----
+| Template | Entities |
+|---|---|
+| Hospital | Patient, Doctor, Appointment |
+| Store | Customer, Product, Sale, Stock, Supplier |
+| HR | Employee, Position, Department, Vacation, Payroll |
+| School | Student, Teacher, SchoolClass, Subject, Enrollment, Grade |
+| Library | Book, Author, Reader, Loan, Reservation |
+| Restaurant | Customer, DiningTable, Dish, Order, Reservation |
+| Hotel | Guest, Room, Reservation, Payment, Employee |
+| Gym | Student, Instructor, Plan, Workout, MembershipFee |
+| Repair Shop | Customer, Vehicle, Mechanic, Part, ServiceOrder |
 
-## 📦 Como usar
+## ORM
 
-1. Pressione `Ctrl+Shift+P` (ou `Cmd+Shift+P` no Mac)
-2. Digite `Constellation: Criar Novo Projeto Backend`
-3. Preencha o nome do projeto
-4. Escolha o framework
-5. Escolha a arquitetura
-6. Pronto — esqueleto criado, é só implementar
+| Language | ORM |
+|---|---|
+| TypeScript / JavaScript | TypeORM, Sequelize, Prisma, Drizzle, MikroORM |
+| PHP | Eloquent, Doctrine |
+| C# | Entity Framework Core, Dapper (micro-ORM) |
+| Java Spring | Hibernate (Spring Data JPA) |
+| Java Spark | None |
 
----
+Databases: MySQL, PostgreSQL, SQLite, MariaDB, Oracle, SQL Server. Java projects come configured for MySQL.
 
-## 📚 Stack por framework
+Not available: Prisma with Oracle, Drizzle with Oracle or SQL Server, Eloquent with Oracle.
 
-| Framework | Dependências incluídas |
-|-----------|------------------------|
-| TypeScript | Express, TypeORM, MySQL2, JWT, Bcrypt, Winston, Axios, Zod |
-| JavaScript | Express, MySQL2, JWT, Bcrypt, Axios, Zod |
-| Java Spark | Spark Framework, Gson, JWT, BCrypt, MySQL |
-| Java Spring | Spring Boot, Spring Security, JPA, MySQL, JWT, Lombok |
-| PHP Slim | Slim 4, Firebase JWT, PHP dotenv |
-| C# ASP.NET | ASP.NET Core 8, EF Core, JWT Bearer, BCrypt |
+With Prisma, set `DATABASE_URL` and run `npx prisma generate`. PHP with databases other than MySQL/MariaDB needs the matching PDO extension in the `Dockerfile`.
 
----
+MikroORM 7 requires Node.js 22.17+.
 
-## 🔧 Requisitos
+## Extras
 
-| Requisito | Versão mínima |
-|-----------|---------------|
-| VS Code | 1.85.0+ |
-| Node.js | 18+ (projetos JS/TS) |
-| Java | 17+ (Spark / Spring Boot) |
-| PHP | 8.2+ (Slim) |
-| .NET | 8+ (C#) |
+- Deploy: Railway, Render, Fly.io, Heroku, Docker Compose, AWS Elastic Beanstalk.
+- Deploy guides and `.env` file (optional).
 
----
+## Before you run it
 
-## 🤝 Contribuindo
+- Review the dependencies: many use `latest`. Remove what you don’t need.
+- Fill in your credentials and never commit them.
+- Add authentication before exposing routes.
 
-Encontrou um bug ou quer sugerir algo? Abra uma issue no [GitHub](https://github.com/SidneiAJr/constellation-project-creator).
+## Contributing
 
----
-
-**Boa codificação! 🚀**
+Found a bug or have an idea? Open an issue on [GitHub](https://github.com/SidneiAJr/constellation-project-creatornew).
