@@ -4,6 +4,8 @@ import * as path from 'path';
 
 export type Driver = 'mysql' | 'postgres' | 'sqlite' | 'mariadb' | 'oracle' | 'mssql';
 
+export type ORM = 'typeorm' | 'sequelize' | '' | '' | '';
+
 export function driverSQL(driver: Driver): string {
     switch (driver) {
         case 'mysql':    return 'mysql2';
