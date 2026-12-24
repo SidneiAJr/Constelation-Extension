@@ -34,31 +34,47 @@ function conexao(driver: Driver): string {
     ${banco}: process.env.DB_NAME,${extra}`;
 }
 
-export function generateORM(projectPath: string, driver: Driver) {
+export function generateORM(projectPath: string, driver: Driver, framework: 'typescript' | 'javascript') {
+    const ts = framework === 'typescript';
+
     // package.json: troca o mysql2 fixo pelo driver escolhido
     const pkgPath = path.join(projectPath, 'package.json');
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
     delete pkg.dependencies.mysql2;
     pkg.dependencies[driverSQL(driver)] = 'latest';
     pkg.dependencies.typeorm = '^1.0.0';
+    pkg.dependencies['reflect-metadata'] = 'latest';
     fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
-    const dataSource = `import 'reflect-metadata';
+    const imports = ts
+        ? `import 'reflect-metadata';
 import 'dotenv/config';
 import { DataSource } from 'typeorm';
 
-export const AppDataSource = new DataSource({
+export const AppDataSource`
+        : `require('reflect-metadata');
+require('dotenv').config();
+const { DataSource } = require('typeorm');
+
+const AppDataSource`;
+
+    // no JS as entidades são EntitySchema, sem decorators
+    const dataSource = `${imports} = new DataSource({
 ${conexao(driver)}
-    entities: [__dirname + '/entities/*.{ts,js}'],
+    entities: [__dirname + '/entities/*.${ts ? '{ts,js}' : 'js'}'],
     synchronize: false
 });
-`;
-    fs.mkdirSync(path.join(projectPath, 'src/entities'), { recursive: true });
-    fs.writeFileSync(path.join(projectPath, 'src/data-source.ts'), dataSource);
+${ts ? '' : '\nmodule.exports = { AppDataSource };\n'}`;
 
-    // server.ts: só sobe a API depois de conectar no banco
-    const serverPath = path.join(projectPath, 'src/server.ts');
+    fs.mkdirSync(path.join(projectPath, 'src/entities'), { recursive: true });
+    fs.writeFileSync(path.join(projectPath, `src/data-source.${ts ? 'ts' : 'js'}`), dataSource);
+
+    // server: só sobe a API depois de conectar no banco
+    const serverPath = path.join(projectPath, ts ? 'src/server.ts' : 'server.js');
+    const importServer = ts
+        ? `import { AppDataSource } from './data-source';`
+        : `const { AppDataSource } = require('./src/data-source');`;
     const server = fs.readFileSync(serverPath, 'utf8')
         .replace(/(app\.listen\([\s\S]*\}\));/, 'AppDataSource.initialize()\n    .then(() => $1)\n    .catch(console.error);');
-    fs.writeFileSync(serverPath, `import { AppDataSource } from './data-source';\n${server}`);
+    fs.writeFileSync(serverPath, `${importServer}\n${server}`);
 }

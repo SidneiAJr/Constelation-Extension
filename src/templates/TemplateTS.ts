@@ -35,7 +35,7 @@ export async function generateTypeScriptProject(projectPath: string, projectName
             "@types/cors": "latest",
             "@types/node": "latest",
             "ts-node-dev": "latest",
-            "typescript": "latest"
+            "typescript": "^5.9.3"
         }
     };
     fs.writeFileSync(path.join(projectPath, 'package.json'), JSON.stringify(packageJson, null, 2));
@@ -99,23 +99,6 @@ dist/
 *.log`;
     fs.writeFileSync(path.join(projectPath, '.gitignore'), gitignore);
 
-    // Dockerfile
-    const dockerfile = `FROM node:18-alpine AS builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-RUN npm run build
-
-FROM node:18-alpine
-WORKDIR /app
-COPY --from=builder /app/dist ./dist
-COPY package*.json ./
-RUN npm ci --only=production
-EXPOSE 3000
-CMD ["npm", "start"]`;
-    fs.writeFileSync(path.join(projectPath, 'Dockerfile'), dockerfile);
-
     // README.md
     const readme = `# ${projectName}
 
@@ -145,12 +128,6 @@ npm start
 - JWT + Bcrypt — auth
 - MySQL2 — driver MySQL
 
-### Docker
-\`\`\`bash
-docker build -t ${projectName} .
-docker run -p 3000:3000 ${projectName}
-\`\`\`
-
 ---
 Gerado com Constellation CLI
 `;
@@ -163,10 +140,12 @@ const SECRET = process.env.JWT_SECRET || '';
 
 export const generateToken = (payload: object): string => {
     // TODO: adicione sua lógica aqui
+    throw new Error('generateToken não implementado');
 };
 
 export const verifyToken = (token: string): any => {
     // TODO: adicione sua lógica aqui
+    throw new Error('verifyToken não implementado');
 };
 `;
     const utilsPath = path.join(srcPath, 'utils');
