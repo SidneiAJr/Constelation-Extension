@@ -198,4 +198,54 @@ spring.jpa.hibernate.ddl-auto=update` }
         if (!fs.existsSync(fullPath)) fs.writeFileSync(fullPath, file.content);
     });
 }
+
+    // por último: não sobrescreve os arquivos de config criados acima
+    generateConfigSkeletons(projectPath, framework);
+}
+
+// [nome em TS/JS, nome da classe nas outras linguagens]
+const CONFIGS: [string, string][] = [
+    ['env', 'Env'], ['database', 'Database'], ['cors', 'Cors'], ['logger', 'Logger'],
+    ['rate-limit', 'RateLimit'], ['security', 'Security'], ['jwt', 'Jwt'], ['swagger', 'Swagger'],
+    ['redis', 'Redis'], ['mail', 'Mail'], ['upload', 'Upload']
+];
+
+// só o esqueleto, sem nenhuma configuração
+function generateConfigSkeletons(projectPath: string, framework: string) {
+    for (const [nome, classe] of CONFIGS) {
+        const variavel = classe[0].toLowerCase() + classe.slice(1) + 'Config';
+        let arquivo: string;
+        let conteudo: string;
+
+        switch (framework) {
+            case 'typescript':
+                arquivo = `src/config/${nome}.ts`;
+                conteudo = `// ${nome} config\n// TODO: adicione sua configuração aqui\n\nexport const ${variavel} = {};\n`;
+                break;
+            case 'javascript':
+                arquivo = `src/config/${nome}.js`;
+                conteudo = `// ${nome} config\n// TODO: adicione sua configuração aqui\n\nconst ${variavel} = {};\n\nmodule.exports = ${variavel};\n`;
+                break;
+            case 'java':
+            case 'javaspring':
+                arquivo = `src/main/java/com/example/config/${classe}Config.java`;
+                conteudo = `package com.example.config;\n\n// TODO: adicione sua configuração aqui\npublic class ${classe}Config {\n}\n`;
+                break;
+            case 'php':
+                // Database.php já existe com esse nome
+                arquivo = `app/Config/${classe}.php`;
+                conteudo = `<?php\n\nnamespace App\\Config;\n\n// TODO: adicione sua configuração aqui\nclass ${classe}\n{\n}\n`;
+                break;
+            case 'csharp':
+                arquivo = `Config/${classe}Config.cs`;
+                conteudo = `namespace MeuBackend.Config;\n\n// TODO: adicione sua configuração aqui\npublic class ${classe}Config\n{\n}\n`;
+                break;
+            default:
+                return;
+        }
+
+        const fullPath = path.join(projectPath, arquivo);
+        fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+        if (!fs.existsSync(fullPath)) fs.writeFileSync(fullPath, conteudo);
+    }
 }

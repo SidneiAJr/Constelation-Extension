@@ -38,7 +38,7 @@ const arquivoSqlite = `process.env.DB_NAME || 'database.sqlite'`;
 interface Saida {
     deps: Record<string, string>;
     devDeps?: Record<string, string>;
-    db: string;          // conteúdo de src/data-source
+    db: string;          // conteúdo de src/config/data-source
     conectar: string;    // promise que conecta antes de subir a API
     extras?: Record<string, string>;
 }
@@ -69,7 +69,7 @@ function typeorm(driver: Driver, ts: boolean): Saida {
         deps: { typeorm: '^1.0.0', 'reflect-metadata': 'latest', [driverSQL(driver)]: 'latest' },
         db: meta + modulo(ts, [['{ DataSource }', 'typeorm']], 'db', `new DataSource({
 ${conexao}
-    entities: [__dirname + '/entities/*.${ts ? '{ts,js}' : 'js'}'],
+    entities: [__dirname + '/../entities/*.${ts ? '{ts,js}' : 'js'}'],
     synchronize: false
 })`),
         conectar: 'db.initialize()'
@@ -176,6 +176,58 @@ const GERADORES: Record<ORM, (d: Driver, ts: boolean) => Saida> = {
     'typeorm': typeorm, 'sequelize': sequelize, 'prisma': prisma, 'drizzle': drizzle, 'mikro-orm': mikroOrm
 };
 
+// cria o banco antes de o ORM conectar (só MySQL e MariaDB)
+function scriptCreateDB(ts: boolean): string {
+    const topo = ts
+        ? `import 'dotenv/config';
+import mysql2 from 'mysql2/promise';
+
+export async function createDB(): Promise<string> {`
+        : `require('dotenv').config();
+const mysql2 = require('mysql2/promise');
+
+async function createDB() {`;
+    return `${topo}
+    const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
+
+    if (!DB_HOST || !DB_USER || !DB_PASSWORD || !DB_NAME) {
+        throw new Error('albertool-db: variáveis de ambiente faltando — verifique DB_HOST, DB_USER, DB_PASSWORD, DB_NAME');
+    }
+
+    const conn = await mysql2.createConnection({
+        host: DB_HOST,
+        port: Number(DB_PORT || 3306),
+        user: DB_USER,
+        password: DB_PASSWORD,
+    });
+
+    await conn.query(\`CREATE DATABASE IF NOT EXISTS \\\`\${DB_NAME}\\\`\`);
+    await conn.end();
+
+    console.log(\`albertool-db: banco "\${DB_NAME}" pronto\`);
+    return DB_NAME;
+}
+${ts ? '' : '\nmodule.exports = { createDB };\n'}`;
+}
+
+function scriptCors(ts: boolean): string {
+    const topo = ts
+        ? `import 'dotenv/config';
+import { CorsOptions } from 'cors';
+
+export const corsOptions: CorsOptions = {`
+        : `require('dotenv').config();
+
+const corsOptions = {`;
+    return `${topo}
+    // CORS_ORIGIN=http://localhost:5173,https://meusite.com
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : 'http://localhost:5173',
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+};
+${ts ? '' : '\nmodule.exports = { corsOptions };\n'}`;
+}
+
 export function generateORM(projectPath: string, driver: Driver, framework: 'typescript' | 'javascript', orm: ORM = 'typeorm') {
     if (!suportaDriver(orm, driver)) throw new Error(`${orm} não suporta ${driver} neste gerador`);
 
@@ -188,11 +240,19 @@ export function generateORM(projectPath: string, driver: Driver, framework: 'typ
     delete pkg.dependencies.mysql2;
     delete pkg.dependencies.typeorm;
     Object.assign(pkg.dependencies, saida.deps);
+    const criaBanco = driver === 'mysql' || driver === 'mariadb';
+    if (criaBanco) pkg.dependencies.mysql2 = 'latest';
+    pkg.dependencies.cors = pkg.dependencies.cors || 'latest';
     pkg.devDependencies = { ...pkg.devDependencies, ...saida.devDeps };
+    if (ts) pkg.devDependencies['@types/cors'] = 'latest';
     fs.writeFileSync(em('package.json'), JSON.stringify(pkg, null, 2));
 
     fs.mkdirSync(em('src/entities'), { recursive: true });
-    fs.writeFileSync(em(`src/data-source.${ts ? 'ts' : 'js'}`), saida.db);
+    fs.mkdirSync(em('src/config'), { recursive: true });
+    const ext = ts ? 'ts' : 'js';
+    fs.writeFileSync(em(`src/config/data-source.${ext}`), saida.db);
+    fs.writeFileSync(em(`src/config/cors.${ext}`), scriptCors(ts));
+    if (criaBanco) fs.writeFileSync(em(`src/config/create-db.${ext}`), scriptCreateDB(ts));
 
     for (const [arquivo, conteudo] of Object.entries(saida.extras ?? {})) {
         fs.mkdirSync(path.dirname(em(arquivo)), { recursive: true });
@@ -202,14 +262,25 @@ export function generateORM(projectPath: string, driver: Driver, framework: 'typ
     // server: só sobe a API depois de conectar no banco
     const serverPath = em(ts ? 'src/server.ts' : 'server.js');
     const importServer = ts
-        ? `import { db } from './data-source';`
-        : `const { db } = require('./src/data-source');`;
+        ? `import { db } from './config/data-source';\nimport { corsOptions } from './config/cors';`
+        : `const { db } = require('./src/config/data-source');\nconst { corsOptions } = require('./src/config/cors');`;
     // drizzle usa `sql` na checagem de conexão
     const importSql = orm !== 'drizzle' ? '' : ts
         ? `\nimport { sql } from 'drizzle-orm';`
         : `\nconst { sql } = require('drizzle-orm');`;
-    const server = fs.readFileSync(serverPath, 'utf8')
+    const importCreate = !criaBanco ? '' : ts
+        ? `\nimport { createDB } from './config/create-db';`
+        : `\nconst { createDB } = require('./src/config/create-db');`;
+    const conectar = criaBanco ? `createDB()\n    .then(() => ${saida.conectar})` : saida.conectar;
+
+    let server = fs.readFileSync(serverPath, 'utf8')
         .replace(/app\.listen\([\s\S]*\}\);/, (listen) =>
-            `${saida.conectar}\n    .then(() => ${listen.slice(0, -1)})\n    .catch(console.error);`);
-    fs.writeFileSync(serverPath, `${importServer}${importSql}\n${server}`);
+            `${conectar}\n    .then(() => ${listen.slice(0, -1)})\n    .catch(console.error);`);
+    if (server.includes('app.use(cors());')) {
+        server = server.replace('app.use(cors());', 'app.use(cors(corsOptions));');
+    } else {
+        const importCors = ts ? `import cors from 'cors';\n` : `const cors = require('cors');\n`;
+        server = importCors + server.replace(/const app = express\(\);/, (app) => `${app}\napp.use(cors(corsOptions));`);
+    }
+    fs.writeFileSync(serverPath, `${importServer}${importSql}${importCreate}\n${server}`);
 }
