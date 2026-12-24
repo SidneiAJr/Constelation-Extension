@@ -3,15 +3,15 @@ import * as path from 'path';
 
 // Para criar um template novo, basta listar as entidades e exportar uma função no final.
 const SISTEMAS = {
-    hospital: ['Paciente', 'Medico', 'Consulta'],
-    loja: ['Cliente', 'Produto', 'Venda', 'Estoque', 'Fornecedor'],
-    rh: ['Funcionario', 'Cargo', 'Departamento', 'Ferias', 'FolhaPagamento'],
-    escola: ['Aluno', 'Professor', 'Turma', 'Disciplina', 'Matricula', 'Nota'],
-    biblioteca: ['Livro', 'Autor', 'Leitor', 'Emprestimo', 'Reserva'],
-    restaurante: ['Cliente', 'Mesa', 'Prato', 'Pedido', 'Reserva'],
-    hotel: ['Hospede', 'Quarto', 'Reserva', 'Pagamento', 'Funcionario'],
-    academia: ['Aluno', 'Instrutor', 'Plano', 'Treino', 'Mensalidade'],
-    oficina: ['Cliente', 'Veiculo', 'Mecanico', 'Peca', 'OrdemServico'],
+    hospital: ['Patient', 'Doctor', 'Appointment'],
+    loja: ['Customer', 'Product', 'Sale', 'Stock', 'Supplier'],
+    rh: ['Employee', 'Position', 'Department', 'Vacation', 'Payroll'],
+    escola: ['Student', 'Teacher', 'SchoolClass', 'Subject', 'Enrollment', 'Grade'],
+    biblioteca: ['Book', 'Author', 'Reader', 'Loan', 'Reservation'],
+    restaurante: ['Customer', 'DiningTable', 'Dish', 'Order', 'Reservation'],
+    hotel: ['Guest', 'Room', 'Reservation', 'Payment', 'Employee'],
+    academia: ['Student', 'Instructor', 'Plan', 'Workout', 'MembershipFee'],
+    oficina: ['Customer', 'Vehicle', 'Mechanic', 'Part', 'ServiceOrder'],
 };
 
 // [pasta, sufixo da classe]
@@ -75,3 +75,8 @@ export const hospital = (tipo: string, projectPath: string) => gerar(SISTEMAS.ho
 export const Loja = (tipo: string, projectPath: string) => gerar(SISTEMAS.loja, tipo, projectPath);
 export const Rh = (tipo: string, projectPath: string) => gerar(SISTEMAS.rh, tipo, projectPath);
 export const Escola = (tipo: string, projectPath: string) => gerar(SISTEMAS.escola, tipo, projectPath);
+export const Biblioteca = (tipo: string, projectPath: string) => gerar(SISTEMAS.biblioteca, tipo, projectPath);
+export const Restaurante = (tipo: string, projectPath: string) => gerar(SISTEMAS.restaurante, tipo, projectPath);
+export const Hotel = (tipo: string, projectPath: string) => gerar(SISTEMAS.hotel, tipo, projectPath);
+export const Academia = (tipo: string, projectPath: string) => gerar(SISTEMAS.academia, tipo, projectPath);
+export const Oficina = (tipo: string, projectPath: string) => gerar(SISTEMAS.oficina, tipo, projectPath);

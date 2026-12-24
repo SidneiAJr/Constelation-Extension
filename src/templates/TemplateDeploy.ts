@@ -2,16 +2,26 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-export function generateDeployFiles(projectPath: string, framework: string) {
+export function generateDeployFiles(projectPath: string, framework: string, platform: string) {
     const port = getPort(framework);
     const startCommand = getStartCommand(framework);
     const buildCommand = getBuildCommand(framework);
 
-    generateRailway(projectPath, framework, port, startCommand, buildCommand);
-    generateRender(projectPath, framework, port, startCommand, buildCommand);
-    generateFlyio(projectPath, framework, port);
-    generateProcfile(projectPath, framework, startCommand);
-    generateDockerCompose(projectPath, framework, port);
+    const quer = (p: string) => platform === p || platform === 'all';
+
+    if (quer('railway')) generateRailway(projectPath, framework, port, startCommand, buildCommand);
+    if (quer('render')) generateRender(projectPath, framework, port, startCommand, buildCommand);
+    if (quer('flyio')) generateFlyio(projectPath, framework, port);
+    if (quer('heroku')) generateProcfile(projectPath, framework, startCommand);
+    if (quer('compose')) generateDockerCompose(projectPath, framework, port);
+    if (quer('aws')) generateAws(projectPath);
+}
+
+function generateAws(projectPath: string) {
+    writeFile(projectPath, '.elasticbeanstalk/config.yml',
+        `global:\n  application_name: ${path.basename(projectPath)}\n  default_platform: Docker\n  default_region: sa-east-1\n`);
+    // sem isto, o Beanstalk usaria o docker-compose.yml no lugar do Dockerfile
+    writeFile(projectPath, '.ebignore', 'node_modules\ntarget\nvendor\nbin\nobj\n.env\ndocker-compose.yml\n');
 }
 
 // ==============================

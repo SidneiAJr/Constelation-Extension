@@ -7,17 +7,17 @@ import { generateStructure } from '../templates/TemplateStrure';
 import { generateBaseFiles } from '../templates/TemplateFiles';
 import { generateUniversalMVC } from '../templates/TemplateUniversal';
 import { generateDeployFiles } from '../templates/TemplateDeploy';
-import { hospital,Rh,Escola,Loja } from '../templates/TemplatesSistema';
+import { hospital, Loja, Rh, Escola, Biblioteca, Restaurante, Hotel, Academia, Oficina } from '../templates/TemplatesSistema';
 import { generateDocs } from '../templates';
 
 export async function createProject() {
-    // 1. Nome do projeto
+    // 1. Project name
     const projectName = await vscode.window.showInputBox({ 
-        prompt: 'Insert Name of Project',
-        placeHolder: 'Name for Project',
+        prompt: 'Insert project name',
+        placeHolder: 'my-backend',
         validateInput: (value) => {
-            if (!value) return 'Nome obrigatório';
-            if (!/^[a-z0-9-_]+$/.test(value)) return 'Use letras minúsculas, números, - ou _';
+            if (!value) return 'Name is required';
+            if (!/^[a-z0-9-_]+$/.test(value)) return 'Use lowercase letters, numbers, - or _';
             return null;
         }
     });
@@ -25,48 +25,71 @@ export async function createProject() {
 
     // 2. Framework
     const framework = await vscode.window.showQuickPick([
-        { label: '💙 TypeScript (Node.js)', value: 'typescript' },
-        { label: '🟨 JavaScript (Node.js)', value: 'javascript' },
-        { label: '☕ Java (Spark Framework)', value: 'java' },
-        { label: '☕ Java (Spring Boot)', value: 'javaspring' },
-        { label: '🐘 PHP (Slim Framework)', value: 'php' },
-        { label: '🟦 C# (ASP.NET Core)', value: 'csharp' }
-    ], { placeHolder: 'Escolha o framework' });
+        { label: 'TypeScript (Node.js)', value: 'typescript' },
+        { label: 'JavaScript (Node.js)', value: 'javascript' },
+        { label: 'Java (Spark Framework)', value: 'java' },
+        { label: 'Java (Spring Boot)', value: 'javaspring' },
+        { label: 'PHP (Slim Framework)', value: 'php' },
+        { label: 'C# (ASP.NET Core)', value: 'csharp' }
+    ], { placeHolder: 'Choose the framework' });
     if (!framework) return;
 
-    // 3. Arquitetura
+    // 3. Architecture
     const architecture = await vscode.window.showQuickPick([
-        { label: '🏗️ MVC (padrão)', value: 'mvc', picked: true },
-        { label: '🎯 DDD', value: 'ddd' },
-        { label: '✨ Clean Architecture', value: 'clean' },
-        { label: '🔷 Hexagonal', value: 'hexagonal' }
-    ], { placeHolder: 'Arquitetura' });
+        { label: 'MVC (default)', value: 'mvc', picked: true },
+        { label: 'DDD', value: 'ddd' },
+        { label: 'Clean Architecture', value: 'clean' },
+        { label: 'Hexagonal', value: 'hexagonal' }
+    ], { placeHolder: 'Architecture' });
 
-    // 4. Banco de dados (opcional)
+    // 4. Database (optional)
     await vscode.window.showQuickPick([
-        { label: '🐬 MySQL', value: 'mysql', picked: true },
-        { label: '🐘 PostgreSQL', value: 'postgres' },
-        { label: '🍃 MongoDB', value: 'mongodb' },
-        { label: '💾 SQLite', value: 'sqlite' },
-        { label: 'Nenhum', value: 'none' }
-    ], { placeHolder: 'Banco de dados (seleção futura)' });
+        { label: 'MySQL', value: 'mysql', picked: true },
+        { label: 'PostgreSQL', value: 'postgres' },
+        { label: 'MongoDB', value: 'mongodb' },
+        { label: 'SQLite', value: 'sqlite' },
+        { label: 'None', value: 'none' }
+    ], { placeHolder: 'Database (coming soon)' });
 
-        // 5. Template (opcional)
+        // 5. Template (optional)
     const template = await vscode.window.showQuickPick([
-        { label: 'Nenhum', value: 'none' },
+        { label: 'None', value: 'none' },
         { label: '🏥 Hospital', value: 'hospital' },
-        { label: '🛒 Loja', value: 'loja' },
-        { label: '👥 RH', value: 'rh' },
-        { label: '🎓 Escola', value: 'escola' }
-    ], { placeHolder: 'Template do sistema' });
+        { label: '🛒 Store', value: 'store' },
+        { label: '👥 HR', value: 'hr' },
+        { label: '🎓 School', value: 'school' },
+        { label: '📚 Library', value: 'library' },
+        { label: '🍽️ Restaurant', value: 'restaurant' },
+        { label: '🏨 Hotel', value: 'hotel' },
+        { label: '🏋️ Gym', value: 'gym' },
+        { label: '🔧 Repair Shop', value: 'repairShop' }
+    ], { placeHolder: 'System template' });
 
 
-    // 6. Local do projeto
+    // 6. Deploy (optional)
+    const deploy = await vscode.window.showQuickPick([
+        { label: 'None', value: 'none' },
+        { label: '🚂 Railway', value: 'railway' },
+        { label: '🎨 Render', value: 'render' },
+        { label: '🎈 Fly.io', value: 'flyio' },
+        { label: '🟪 Heroku', value: 'heroku' },
+        { label: '🐳 Docker Compose', value: 'compose' },
+        { label: '☁️ AWS (Elastic Beanstalk)', value: 'aws' },
+        { label: '📦 All', value: 'all' }
+    ], { placeHolder: 'Deploy platform' });
+
+    // 7. Documentation (optional)
+    const docs = await vscode.window.showQuickPick(
+        ['No', 'Yes'],
+        { placeHolder: 'Generate deploy documentation?' }
+    );
+
+    // 8. Project location
     let workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     if (!workspacePath) {
         const selected = await vscode.window.showOpenDialog({ 
             canSelectFolders: true,
-            title: 'Onde criar o projeto?'
+            title: 'Where should the project be created?'
         });
         if (!selected) return;
         workspacePath = selected[0].fsPath;
@@ -74,35 +97,35 @@ export async function createProject() {
 
     const projectPath = path.join(workspacePath, projectName);
 
-    // 6. Verificar se já existe
+    // 9. Check if it already exists
     if (fs.existsSync(projectPath)) {
         const overwrite = await vscode.window.showWarningMessage(
-            `Pasta ${projectName} já existe. Sobrescrever?`,
-            'Sim', 'Não'
+            `Folder ${projectName} already exists. Overwrite?`,
+            'Yes', 'No'
         );
-        if (overwrite !== 'Sim') return;
+        if (overwrite !== 'Yes') return;
         fs.rmSync(projectPath, { recursive: true, force: true });
     }
 
-    // 7. Criar projeto
+    // 10. Create project
     fs.mkdirSync(projectPath, { recursive: true });
 
     await vscode.window.withProgress({
         location: vscode.ProgressLocation.Notification,
-        title: `🚀 Criando ${projectName}...`,
+        title: `🚀 Creating ${projectName}...`,
         cancellable: false
     }, async (progress) => {
-        progress.report({ increment: 0, message: 'Criando estrutura de pastas...' });
+        progress.report({ increment: 0, message: 'Creating folder structure...' });
         const archValue = architecture?.value || 'mvc';
-        generateStructure(archValue, projectPath, framework.value); // <- framework passado aqui agora
+        generateStructure(archValue, projectPath, framework.value);
 
-        progress.report({ increment: 20, message: 'Criando arquivos base...' });
+        progress.report({ increment: 20, message: 'Creating base files...' });
         generateBaseFiles(projectPath, framework.value);
 
-        progress.report({ increment: 40, message: 'Gerando MVC universal...' });
+        progress.report({ increment: 40, message: 'Generating universal MVC...' });
         generateUniversalMVC(projectPath, framework.value);
 
-        progress.report({ increment: 60, message: 'Gerando arquivos do framework...' });
+        progress.report({ increment: 60, message: 'Generating framework files...' });
         const fw = framework.value;
 
 
@@ -120,32 +143,35 @@ export async function createProject() {
             await generateSpringProject(projectPath, projectName);
         }
 
-        progress.report({ increment: 80, message: 'Gerando arquivos de deploy...' });
-        generateDeployFiles(projectPath, framework.value);
+        const templates: Record<string, (tipo: string, projectPath: string) => void> = {
+            hospital, store: Loja, hr: Rh, school: Escola,
+            library: Biblioteca, restaurant: Restaurante, hotel: Hotel,
+            gym: Academia, repairShop: Oficina
+        };
+        if (template) {
+            templates[template.value]?.(fw, projectPath);
+        }
 
-        progress.report({ increment: 90, message: 'Gerando documentação...' });
-        generateDocs(projectPath, framework.value);
+        if (deploy && deploy.value !== 'none') {
+            progress.report({ increment: 80, message: 'Generating deploy files...' });
+            generateDeployFiles(projectPath, fw, deploy.value);
+        }
 
-        progress.report({ increment: 100, message: 'Concluído!' });
+        if (docs === 'Yes') {
+            progress.report({ increment: 90, message: 'Generating documentation...' });
+            generateDocs(projectPath, fw);
+        }
+
+        progress.report({ increment: 100, message: 'Done!' });
     });
 
-    // 8. Docker
-    const withDocker = await vscode.window.showQuickPick(
-        ['Sim', 'Não'],
-        { placeHolder: '🐳 Gerar Dockerfile?' }
-    );
-
-    if (withDocker === 'Sim') {
-        vscode.window.showInformationMessage('✅ Dockerfile já está no projeto!');
-    }
-
-    // 9. Abrir projeto
+    // 11. Open project
     const open = await vscode.window.showInformationMessage(
-        `✅ ${projectName} criado com sucesso!`,
-        '📂 Abrir projeto'
+        `✅ ${projectName} created successfully!`,
+        '📂 Open project'
     );
 
-    if (open === '📂 Abrir projeto') {
+    if (open === '📂 Open project') {
         vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(projectPath));
     }
 }
