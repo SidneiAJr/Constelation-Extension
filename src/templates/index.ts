@@ -1,7 +1,7 @@
-export { generateNodeProject } from './TemplateJS';
-export { generateTypeScriptProject } from './TemplateTS';
-export { generateSpringProject } from './TemplateJava';
-export { generatePhpProject } from './TemplatePHP';
-export { generateCSharpProject } from './Templatecs';
-export {generateSparkProject} from './TemplateJavaSpark'
-export { generateDocs } from './TemplateDocs';
+export { generateNodeProject } from './languages/javascript/TemplateJS';
+export { generateTypeScriptProject } from './languages/typescript/TemplateTS';
+export { generateSpringProject } from './languages/java/TemplateJava';
+export { generatePhpProject } from './languages/php/TemplatePHP';
+export { generateCSharpProject } from './languages/csharp/Templatecs';
+export {generateSparkProject} from './languages/spark/TemplateJavaSpark'
+export { generateDocs } from './extras/TemplateDocs';

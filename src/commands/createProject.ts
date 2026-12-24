@@ -2,15 +2,16 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import { generateCSharpProject, generatePhpProject, generateTypeScriptProject, generateNodeProject, generateSparkProject, generateSpringProject } from '../templates';
-import { generateStructure } from '../templates/TemplateStrure';
-import { generateBaseFiles } from '../templates/TemplateFiles';
-import { generateUniversalMVC } from '../templates/TemplateUniversal';
-import { generateDeployFiles } from '../templates/TemplateDeploy';
-import { hospital, Loja, Rh, Escola, Biblioteca, Restaurante, Hotel, Academia, Oficina } from '../templates/TemplatesSistema';
-import { generateDocs } from '../templates';
-import { generateORM, Driver } from '../templates/TemplateDriver';
-import { ormsPorFramework } from '../templates/TemplateORM';
+import { generateCSharpProject, generatePhpProject, generateTypeScriptProject, generateNodeProject, generateSparkProject, generateSpringProject, generateDocs } from '../templates';
+import { generateStructure } from '../templates/core/TemplateStrure';
+import { generateBaseFiles } from '../templates/core/TemplateFiles';
+import { generateUniversalMVC } from '../templates/core/TemplateUniversal';
+import { generateDeployFiles } from '../templates/extras/TemplateDeploy';
+import { hospital, Loja, Rh, Escola, Biblioteca, Restaurante, Hotel, Academia, Oficina } from '../templates/domains/TemplatesSistema';
+import { generateORM, Driver, ORM } from '../templates/database/TemplateDriver';
+import { generateORMPHP, ORMPHP } from '../templates/database/orm/php';
+import { generateORMCSharp, ORMCSharp } from '../templates/database/orm/csharp';
+import { ormsPorFramework } from '../templates/database/TemplateORM';
 
 export async function createProject() {
     // 1. Project name
@@ -44,23 +45,25 @@ export async function createProject() {
         { label: 'Hexagonal', value: 'hexagonal' }
     ], { placeHolder: 'Architecture' });
 
-    // 4. Database (optional, ORM só em TS/JS)
-    const database = await vscode.window.showQuickPick([
-        { label: 'MySQL', value: 'mysql' },
-        { label: 'PostgreSQL', value: 'postgres' },
-        { label: 'SQLite', value: 'sqlite' },
-        { label: 'MariaDB', value: 'mariadb' },
-        { label: 'Oracle', value: 'oracle' },
-        { label: 'SQL Server', value: 'mssql' },
-        { label: 'None', value: 'none' }
-    ], { placeHolder: 'Database' });
-
-    // ORM: só aparece se escolheu um banco e a linguagem tem gerador pronto
-    const ormsProntos = ['typeorm']; // adicione aqui quando criar outro gerador
-    const orms = ormsPorFramework(framework.value).filter(o => ormsProntos.includes(o));
+    // 4. Database e ORM (Java já vem configurado pelo template)
+    let database: Driver | undefined;
     let orm: string | undefined;
-    if (database && database.value !== 'none' && orms.length > 0) {
-        orm = await vscode.window.showQuickPick([...orms, 'None'], { placeHolder: 'ORM' });
+    if (!['java', 'javaspring'].includes(framework.value)) {
+        const escolha = await vscode.window.showQuickPick([
+            { label: 'MySQL', value: 'mysql' },
+            { label: 'PostgreSQL', value: 'postgres' },
+            { label: 'SQLite', value: 'sqlite' },
+            { label: 'MariaDB', value: 'mariadb' },
+            { label: 'Oracle', value: 'oracle' },
+            { label: 'SQL Server', value: 'mssql' },
+            { label: 'None', value: 'none' }
+        ], { placeHolder: 'Database' });
+
+        if (escolha && escolha.value !== 'none') {
+            database = escolha.value as Driver;
+            orm = await vscode.window.showQuickPick(
+                [...ormsPorFramework(framework.value, database), 'None'], { placeHolder: 'ORM' });
+        }
     }
 
     // 5. Template (optional)
@@ -169,9 +172,15 @@ export async function createProject() {
             templates[template.value]?.(fw, projectPath);
         }
 
-        // ORM: depois dos arquivos do framework, porque edita package.json e server
-        if ((fw === 'typescript' || fw === 'javascript') && database && orm === 'typeorm') {
-            generateORM(projectPath, database.value as Driver, fw);
+        // ORM: depois dos arquivos do framework, porque edita os arquivos gerados
+        if (database && orm && orm !== 'None') {
+            if (fw === 'typescript' || fw === 'javascript') {
+                generateORM(projectPath, database, fw, orm as ORM);
+            } else if (fw === 'php') {
+                generateORMPHP(projectPath, database, orm as ORMPHP);
+            } else if (fw === 'csharp') {
+                generateORMCSharp(projectPath, projectName, database, orm as ORMCSharp);
+            }
         }
 
         if (deploy && deploy.value !== 'none') {
@@ -184,10 +193,11 @@ export async function createProject() {
             generateDocs(projectPath, fw);
         }
 
-        // .env vazio: o usuário preenche. Os templates já criam um, então aqui decide o final
+        // .env: cópia do .env.example, pra manter os nomes das variáveis
         const envPath = path.join(projectPath, '.env');
         if (env === 'Yes') {
-            fs.writeFileSync(envPath, '');
+            const exemplo = path.join(projectPath, '.env.example');
+            fs.writeFileSync(envPath, fs.existsSync(exemplo) ? fs.readFileSync(exemplo) : '');
         } else {
             fs.rmSync(envPath, { force: true });
         }
