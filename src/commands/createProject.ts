@@ -7,13 +7,14 @@ import { generateStructure } from '../templates/TemplateStrure';
 import { generateBaseFiles } from '../templates/TemplateFiles';
 import { generateUniversalMVC } from '../templates/TemplateUniversal';
 import { generateDeployFiles } from '../templates/TemplateDeploy';
+import { hospital,Rh,Escola,Loja } from '../templates/TemplatesSistema';
 import { generateDocs } from '../templates';
 
 export async function createProject() {
     // 1. Nome do projeto
     const projectName = await vscode.window.showInputBox({ 
-        prompt: 'Nome do projeto',
-        placeHolder: 'meu-backend',
+        prompt: 'Insert Name of Project',
+        placeHolder: 'Name for Project',
         validateInput: (value) => {
             if (!value) return 'Nome obrigatório';
             if (!/^[a-z0-9-_]+$/.test(value)) return 'Use letras minúsculas, números, - ou _';
@@ -50,7 +51,17 @@ export async function createProject() {
         { label: 'Nenhum', value: 'none' }
     ], { placeHolder: 'Banco de dados (seleção futura)' });
 
-    // 5. Local do projeto
+        // 5. Template (opcional)
+    const template = await vscode.window.showQuickPick([
+        { label: 'Nenhum', value: 'none' },
+        { label: '🏥 Hospital', value: 'hospital' },
+        { label: '🛒 Loja', value: 'loja' },
+        { label: '👥 RH', value: 'rh' },
+        { label: '🎓 Escola', value: 'escola' }
+    ], { placeHolder: 'Template do sistema' });
+
+
+    // 6. Local do projeto
     let workspacePath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
     if (!workspacePath) {
         const selected = await vscode.window.showOpenDialog({ 
