@@ -49,15 +49,25 @@ Each one creates empty classes (model, repository, service, controller, schema) 
 
 | Template | Entities |
 |---|---|
-| Hospital | Patient, Doctor, Appointment |
-| Store | Customer, Product, Sale, Stock, Supplier |
-| HR | Employee, Position, Department, Vacation, Payroll |
-| School | Student, Teacher, SchoolClass, Subject, Enrollment, Grade |
-| Library | Book, Author, Reader, Loan, Reservation |
-| Restaurant | Customer, DiningTable, Dish, Order, Reservation |
-| Hotel | Guest, Room, Reservation, Payment, Employee |
-| Gym | Student, Instructor, Plan, Workout, MembershipFee |
-| Repair Shop | Customer, Vehicle, Mechanic, Part, ServiceOrder |
+| Hospital | Patient, Doctor, Appointment, Nurse, MedicalRecord, Prescription, Exam, Room |
+| Store | Customer, Product, Category, Sale, SaleItem, Stock, Supplier, Payment |
+| HR | Employee, Position, Department, Vacation, Payroll, Benefit, Attendance, Candidate |
+| School | Student, Teacher, SchoolClass, Subject, Enrollment, Grade, Attendance, Guardian |
+| Library | Book, Author, Publisher, Category, Reader, Loan, Reservation, Fine |
+| Restaurant | Customer, DiningTable, Dish, Ingredient, Order, OrderItem, Waiter, Reservation |
+| Hotel | Guest, Room, RoomType, Reservation, CheckIn, Payment, Employee, ExtraService |
+| Gym | Student, Instructor, Plan, Workout, Exercise, PhysicalAssessment, MembershipFee |
+| Repair Shop | Customer, Vehicle, Mechanic, Part, ServiceOrder, Quote, Payment |
+| Clinic | Patient, Professional, Appointment, Treatment, HealthPlan |
+| Pet Shop | Owner, Pet, Veterinarian, Appointment, Vaccine, Product, Sale |
+| E-commerce | Customer, Address, Product, Category, Cart, Order, Payment, Shipment, Review |
+| Finance | Account, Transaction, Category, Invoice, Budget, CostCenter |
+| Real Estate | Property, Owner, Tenant, Broker, Visit, Contract, Rent |
+| Transport | Driver, Vehicle, Route, Cargo, Delivery, Maintenance |
+| Events | Event, Organizer, Participant, Ticket, Venue, Sponsor |
+| Help Desk | User, Ticket, Technician, Category, Comment, Equipment |
+| CRM | Lead, Customer, Contact, Opportunity, Activity, Proposal |
+| Condominium | Resident, Unit, CommonArea, Booking, Fee, Visitor |
 
 ## ORM
 
@@ -85,8 +95,8 @@ MVC layout. Config files are empty skeletons unless noted otherwise.
 
 ```
 my-backend/
-├── src/server.ts
 ├── src/
+│   ├── server.ts
 │   ├── config/        env, database, cors, logger, rate-limit, security,
 │   │                  jwt, swagger, redis, mail, upload
 │   │                  + data-source (ORM), create-db (MySQL/MariaDB)
