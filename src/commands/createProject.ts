@@ -9,6 +9,8 @@ import { generateUniversalMVC } from '../templates/TemplateUniversal';
 import { generateDeployFiles } from '../templates/TemplateDeploy';
 import { hospital, Loja, Rh, Escola, Biblioteca, Restaurante, Hotel, Academia, Oficina } from '../templates/TemplatesSistema';
 import { generateDocs } from '../templates';
+import { generateORM, Driver } from '../templates/TemplateDriver';
+import { ormsPorFramework } from '../templates/TemplateORM';
 
 export async function createProject() {
     // 1. Project name
@@ -42,16 +44,26 @@ export async function createProject() {
         { label: 'Hexagonal', value: 'hexagonal' }
     ], { placeHolder: 'Architecture' });
 
-    // 4. Database (optional)
-    await vscode.window.showQuickPick([
-        { label: 'MySQL', value: 'mysql', picked: true },
+    // 4. Database (optional, ORM só em TS/JS)
+    const database = await vscode.window.showQuickPick([
+        { label: 'MySQL', value: 'mysql' },
         { label: 'PostgreSQL', value: 'postgres' },
-        { label: 'MongoDB', value: 'mongodb' },
         { label: 'SQLite', value: 'sqlite' },
+        { label: 'MariaDB', value: 'mariadb' },
+        { label: 'Oracle', value: 'oracle' },
+        { label: 'SQL Server', value: 'mssql' },
         { label: 'None', value: 'none' }
-    ], { placeHolder: 'Database (coming soon)' });
+    ], { placeHolder: 'Database' });
 
-        // 5. Template (optional)
+    // ORM: só aparece se escolheu um banco e a linguagem tem gerador pronto
+    const ormsProntos = ['typeorm']; // adicione aqui quando criar outro gerador
+    const orms = ormsPorFramework(framework.value).filter(o => ormsProntos.includes(o));
+    let orm: string | undefined;
+    if (database && database.value !== 'none' && orms.length > 0) {
+        orm = await vscode.window.showQuickPick([...orms, 'None'], { placeHolder: 'ORM' });
+    }
+
+    // 5. Template (optional)
     const template = await vscode.window.showQuickPick([
         { label: 'None', value: 'none' },
         { label: 'Hospital', value: 'hospital' },
@@ -155,6 +167,11 @@ export async function createProject() {
         };
         if (template) {
             templates[template.value]?.(fw, projectPath);
+        }
+
+        // ORM: depois dos arquivos do framework, porque edita package.json e server
+        if ((fw === 'typescript' || fw === 'javascript') && database && orm === 'typeorm') {
+            generateORM(projectPath, database.value as Driver, fw);
         }
 
         if (deploy && deploy.value !== 'none') {
